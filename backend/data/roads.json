@@ -1,0 +1,29 @@
+[
+  {
+    "id": "jalan-depan-pens",
+    "name": "Jalan depan pens",
+    "status": "Macet",
+    "lastUpdated": "2026-05-08 15:47",
+    "thumbnail": null,
+    "times": [
+      {
+        "label": "08:46",
+        "status": "Macet",
+        "avgSpeed": 0,
+        "vehicleCount": 0,
+        "congestionIndex": 60,
+        "heatmaps": {
+          "congestion": null,
+          "dwell": null,
+          "speed": null
+        },
+        "charts": {
+          "zoneCounts": null,
+          "zoneCountsOverlay": null,
+          "turningOverlay": null
+        }
+      }
+    ],
+    "directions": []
+  }
+]

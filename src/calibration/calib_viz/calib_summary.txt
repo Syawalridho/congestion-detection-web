@@ -1,0 +1,5 @@
+Mean reprojection RMSE (px): inf
+Std  reprojection RMSE (px): nan
+Min  reprojection RMSE (px): 209490752.0000
+Max  reprojection RMSE (px): inf
+Images used: 200
