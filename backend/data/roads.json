@@ -1,29 +1,149 @@
 [
   {
-    "id": "jalan-depan-pens",
-    "name": "Jalan depan pens",
+    "id": "jalan-pens",
+    "name": "Jalan PENS",
     "status": "Macet",
-    "lastUpdated": "2026-05-08 15:47",
-    "thumbnail": null,
+    "lastUpdated": "2026-05-09 18:52",
+    "thumbnail": "/outputs/jalan-pens/0842/thumbnail_raw.jpg",
     "times": [
       {
-        "label": "08:46",
+        "label": "08:42",
         "status": "Macet",
-        "avgSpeed": 0,
-        "vehicleCount": 0,
-        "congestionIndex": 60,
+        "avgSpeed": 27.4,
+        "vehicleCount": 150,
+        "congestionIndex": 53,
         "heatmaps": {
-          "congestion": null,
-          "dwell": null,
-          "speed": null
+          "congestion": "/outputs/jalan-pens/0842/overlay_congestion.png",
+          "dwell": "/outputs/jalan-pens/0842/overlay_dwell.png",
+          "speed": "/outputs/jalan-pens/0842/overlay_speed.png"
         },
         "charts": {
-          "zoneCounts": null,
-          "zoneCountsOverlay": null,
-          "turningOverlay": null
+          "zoneCounts": "/outputs/jalan-pens/0842/zone_counts.png",
+          "zoneCountsOverlay": "/outputs/jalan-pens/0842/zone_counts_overlay.png",
+          "turningOverlay": "/outputs/jalan-pens/0842/turning_overlay.png"
         }
       }
     ],
-    "directions": []
+    "directions": [
+      {
+        "name": "east_out",
+        "count": 39,
+        "avgSpeed": 0
+      },
+      {
+        "name": "east_in",
+        "count": 32,
+        "avgSpeed": 0
+      },
+      {
+        "name": "west_in",
+        "count": 48,
+        "avgSpeed": 0
+      },
+      {
+        "name": "west_out",
+        "count": 31,
+        "avgSpeed": 0
+      }
+    ]
+  },
+  {
+    "id": "jalan-depan-pens",
+    "name": "Jalan depan PENS",
+    "status": "Macet",
+    "lastUpdated": "2026-05-10 20:36",
+    "thumbnail": "/outputs/jalan-depan-pens/0825/thumbnail_raw.jpg",
+    "times": [
+      {
+        "label": "08:25",
+        "status": "Macet",
+        "avgSpeed": 27.4,
+        "vehicleCount": 150,
+        "congestionIndex": 53,
+        "baseFrame": "/outputs/jalan-depan-pens/0825/thumbnail_raw.jpg",
+        "heatmaps": {
+          "congestion": "/outputs/jalan-depan-pens/0825/heatmap_layer_congestion.png",
+          "dwell": "/outputs/jalan-depan-pens/0825/heatmap_layer_dwell.png",
+          "speed": "/outputs/jalan-depan-pens/0825/heatmap_layer_speed.png"
+        },
+        "charts": {
+          "zoneCounts": "/outputs/jalan-depan-pens/0825/zone_counts.png",
+          "zoneCountsOverlay": "/outputs/jalan-depan-pens/0825/zone_counts_overlay.png",
+          "turningOverlay": "/outputs/jalan-depan-pens/0825/turning_overlay.png"
+        },
+        "countLines": [
+          {
+            "id": "line_1",
+            "name": "West",
+            "p1": [
+              1,
+              171
+            ],
+            "p2": [
+              -1,
+              237
+            ]
+          },
+          {
+            "id": "line_2",
+            "name": "East",
+            "p1": [
+              900,
+              225
+            ],
+            "p2": [
+              900,
+              174
+            ]
+          },
+          {
+            "id": "line_1778419556611",
+            "name": "West",
+            "p1": [
+              -1,
+              261
+            ],
+            "p2": [
+              -1,
+              324
+            ]
+          },
+          {
+            "id": "line_1778419563200",
+            "name": "East",
+            "p1": [
+              896,
+              327
+            ],
+            "p2": [
+              898,
+              268
+            ]
+          }
+        ]
+      }
+    ],
+    "directions": [
+      {
+        "name": "east_out",
+        "count": 39,
+        "avgSpeed": 0
+      },
+      {
+        "name": "east_in",
+        "count": 32,
+        "avgSpeed": 0
+      },
+      {
+        "name": "west_in",
+        "count": 48,
+        "avgSpeed": 0
+      },
+      {
+        "name": "west_out",
+        "count": 31,
+        "avgSpeed": 0
+      }
+    ]
   }
 ]

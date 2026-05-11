@@ -4,11 +4,21 @@ import RoadThumbnail from "./RoadThumbnail.jsx";
 import { getStatusDotClass } from "../utils/status.js";
 
 export default function RoadCard({ road, isAdmin, onOpen, onDelete }) {
-  const thumbnail =
+  const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://100.120.91.103:8000";
+
+  function toAssetUrl(path) {
+    if (!path) return null;
+    if (path.startsWith("http")) return path;
+    return `${API_BASE_URL}${path}`;
+  }
+  
+  const thumbnail = toAssetUrl(
     road.thumbnail ||
-    road.times?.[0]?.heatmaps?.congestion ||
-    road.times?.[0]?.heatmaps?.dwell ||
-    road.times?.[0]?.heatmaps?.speed;
+      road.times?.[0]?.heatmaps?.congestion ||
+      road.times?.[0]?.heatmaps?.dwell ||
+      road.times?.[0]?.heatmaps?.speed
+  );
 
   return (
     <div className="group relative">

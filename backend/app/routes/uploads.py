@@ -1,5 +1,8 @@
 from pathlib import Path
 from datetime import datetime
+import json
+
+import cv2
 from fastapi import APIRouter, UploadFile, File, Form
 
 from app.services.road_store import make_road_id, upsert_road_analysis
@@ -15,10 +18,25 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 OUTPUT_DIR.mkdir(exist_ok=True)
 
 
+def save_video_thumbnail(video_path: Path, thumbnail_path: Path):
+    cap = cv2.VideoCapture(str(video_path))
+    ret, frame = cap.read()
+    cap.release()
+
+    if not ret:
+        return None
+
+    thumbnail_path.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(thumbnail_path), frame)
+
+    return thumbnail_path
+
+
 @router.post("/video")
 async def upload_video(
     road_name: str = Form(...),
     taken_time: str = Form(...),
+    count_lines: str = Form("[]"),
     video: UploadFile = File(...),
 ):
     road_id = make_road_id(road_name)
@@ -34,6 +52,20 @@ async def upload_video(
 
     with open(video_path, "wb") as file:
         file.write(await video.read())
+
+    thumbnail_path = road_output_dir / "thumbnail_raw.jpg"
+    save_video_thumbnail(video_path, thumbnail_path)
+
+    # Simpan line counter dari frontend
+    try:
+        parsed_count_lines = json.loads(count_lines)
+    except json.JSONDecodeError:
+        parsed_count_lines = []
+
+    count_lines_path = road_output_dir / "count_lines.json"
+
+    with open(count_lines_path, "w", encoding="utf-8") as file:
+        json.dump(parsed_count_lines, file, indent=2, ensure_ascii=False)
 
     result = run_processing_for_video(
         road_id=road_id,
@@ -56,8 +88,10 @@ async def upload_video(
                 "avgSpeed": result["avgSpeed"],
                 "vehicleCount": result["vehicleCount"],
                 "congestionIndex": result["congestionIndex"],
+                "baseFrame": result["baseFrame"],
                 "heatmaps": result["heatmaps"],
                 "charts": result["charts"],
+                "countLines": parsed_count_lines,
             }
         ],
         "directions": result["directions"],

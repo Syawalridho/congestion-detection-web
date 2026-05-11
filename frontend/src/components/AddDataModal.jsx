@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { Upload, X, Loader2 } from "lucide-react";
 import { uploadRoadVideo } from "../services/api.js";
+import LineCounterEditor from "./LineCounterEditor.jsx";
 
 export default function AddDataModal({ onClose, onUploaded }) {
   const [roadName, setRoadName] = useState("");
   const [takenTime, setTakenTime] = useState("");
   const [videoFile, setVideoFile] = useState(null);
+  const [countLines, setCountLines] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -27,6 +29,11 @@ export default function AddDataModal({ onClose, onUploaded }) {
       return;
     }
 
+    if (!countLines || countLines.length === 0) {
+      setErrorMessage("Garis counter wajib dibuat.");
+      return;
+    }
+
     try {
       setIsUploading(true);
       setErrorMessage("");
@@ -35,6 +42,7 @@ export default function AddDataModal({ onClose, onUploaded }) {
         roadName,
         takenTime,
         videoFile,
+        countLines,
       });
 
       await onUploaded();
@@ -50,7 +58,7 @@ export default function AddDataModal({ onClose, onUploaded }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-5 backdrop-blur-sm">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-xl rounded-[2rem] bg-white p-6 shadow-2xl"
+        className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl"
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
@@ -58,8 +66,8 @@ export default function AddDataModal({ onClose, onUploaded }) {
               Tambah Data Jalan
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              Upload video, lalu backend akan menjalankan program deteksi dan
-              membuat output heatmap otomatis.
+              Upload video, atur garis counter, lalu backend menjalankan
+              program deteksi dan membuat output heatmap.
             </p>
           </div>
 
@@ -72,52 +80,69 @@ export default function AddDataModal({ onClose, onUploaded }) {
           </button>
         </div>
 
-        <div className="space-y-4">
-          <label className="block text-sm font-bold text-slate-700">
-            Nama jalan
-            <input
-              value={roadName}
-              onChange={(event) => setRoadName(event.target.value)}
-              placeholder="Contoh: Jl. Ahmad Yani"
-              className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-slate-800"
-            />
-          </label>
-
-          <label className="block text-sm font-bold text-slate-700">
-            Waktu pengambilan video
-            <input
-              type="time"
-              value={takenTime}
-              onChange={(event) => setTakenTime(event.target.value)}
-              className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-slate-800"
-            />
-          </label>
-
-          <label className="block text-sm font-bold text-slate-700">
-            Upload video
-            <div className="mt-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center">
-              <Upload className="mx-auto mb-2 h-8 w-8 text-slate-400" />
-
+        <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+          <div className="space-y-4">
+            <label className="block text-sm font-bold text-slate-700">
+              Nama jalan
               <input
-                type="file"
-                accept="video/*"
-                onChange={(event) => setVideoFile(event.target.files?.[0] || null)}
-                className="mx-auto block text-sm"
+                value={roadName}
+                onChange={(event) => setRoadName(event.target.value)}
+                placeholder="Contoh: Jl. Ahmad Yani"
+                className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-slate-800"
               />
+            </label>
 
-              {videoFile && (
-                <p className="mt-2 text-xs font-semibold text-slate-500">
-                  File dipilih: {videoFile.name}
-                </p>
-              )}
-            </div>
-          </label>
+            <label className="block text-sm font-bold text-slate-700">
+              Waktu pengambilan video
+              <input
+                type="time"
+                value={takenTime}
+                onChange={(event) => setTakenTime(event.target.value)}
+                className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none focus:border-slate-800"
+              />
+            </label>
 
-          {errorMessage && (
-            <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
-              {errorMessage}
-            </div>
-          )}
+            <label className="block text-sm font-bold text-slate-700">
+              Upload video
+              <div className="mt-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5 text-center">
+                <Upload className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+
+                <input
+                  type="file"
+                  accept="video/*"
+                  onChange={(event) => {
+                    setVideoFile(event.target.files?.[0] || null);
+                    setCountLines([]);
+                  }}
+                  className="mx-auto block text-sm"
+                />
+
+                {videoFile && (
+                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                    File dipilih: {videoFile.name}
+                  </p>
+                )}
+              </div>
+            </label>
+
+            {errorMessage && (
+              <div className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">
+                {errorMessage}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h3 className="mb-2 text-sm font-bold text-slate-800">
+              Garis Counter Kendaraan
+            </h3>
+
+            <LineCounterEditor
+              videoFile={videoFile}
+              lines={countLines}
+              onChangeLines={setCountLines}
+            />
+          </div>
         </div>
 
         <div className="mt-6 flex justify-end gap-2">

@@ -152,6 +152,76 @@ class AnalyticsManager:
 
             state.last_time = time_sec
 
+    def _build_speed_summary(self):
+        """
+        Membuat ringkasan rata-rata kecepatan dari semua history kendaraan.
+        Ini lebih aman daripada hanya membaca avg_speed_grid.
+        """
+
+        speed_samples = []
+
+        for state in self.vehicles.values():
+            for item in state.history:
+                speed_kmh = item.get("speed_kmh", None)
+
+                if speed_kmh is None:
+                    continue
+
+                speed_kmh = float(speed_kmh)
+
+                # filter nilai tidak wajar / noise awal tracking
+                if speed_kmh <= 1.0:
+                    continue
+
+                if speed_kmh > 150.0:
+                    continue
+
+                speed_samples.append(speed_kmh)
+
+        if len(speed_samples) == 0:
+            avg_speed = 0.0
+            min_speed = 0.0
+            max_speed = 0.0
+        else:
+            avg_speed = sum(speed_samples) / len(speed_samples)
+            min_speed = min(speed_samples)
+            max_speed = max(speed_samples)
+
+        zone_avg_speeds = {}
+
+        for zone_name, samples in self.speed_stats.zone_speed_samples.items():
+            valid_samples = []
+
+            for speed_kmh in samples:
+                if speed_kmh is None:
+                    continue
+
+                speed_kmh = float(speed_kmh)
+
+                if speed_kmh <= 1.0:
+                    continue
+
+                if speed_kmh > 150.0:
+                    continue
+
+                valid_samples.append(speed_kmh)
+
+            if len(valid_samples) == 0:
+                zone_avg_speeds[zone_name] = 0.0
+            else:
+                zone_avg_speeds[zone_name] = round(
+                    sum(valid_samples) / len(valid_samples),
+                    2,
+                )
+
+        return {
+            "avg_speed_kmh": round(avg_speed, 2),
+            "min_speed_kmh": round(min_speed, 2),
+            "max_speed_kmh": round(max_speed, 2),
+            "speed_sample_count": len(speed_samples),
+            "zone_avg_speeds": zone_avg_speeds,
+        }
+    
     def save_outputs(self, base_frame=None):
         # heatmap lama berbasis world/grid
         self.heatmap.save_heatmap_image(
@@ -218,6 +288,7 @@ class AnalyticsManager:
         self.exporter.save(
             str(self.output_dir / "summary.json"),
             {
+                "speed_summary": self._build_speed_summary(),
                 "zone_total_counts": self.zone_counter.zone_total_counts,
                 "zone_counts_by_minute": self.zone_counter.zone_counts_by_minute,
                 "turn_counts": self.turning.turn_counts,

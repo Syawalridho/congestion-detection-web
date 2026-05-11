@@ -189,6 +189,32 @@ def main(video_path_override=None, output_dir_override=None):
         time_sec = frame_idx / fps
         objects = speed_estimator.update(objects, time_sec)
 
+        stable_objects = []
+
+        for obj in objects:
+            speed_kmh = obj.get("speed_kmh", None)
+            hits = obj.get("hits", obj.get("track_age", 0))
+            lost_frames = obj.get("lost_frames", 0)
+
+            # Track baru sering speed 0 / belum stabil
+            if hits < 8:
+                continue
+
+            # Baru muncul ulang setelah hilang jangan langsung dihitung
+            if lost_frames > 0:
+                continue
+
+            # Jangan masukkan speed kosong atau sangat kecil ke heatmap kemacetan
+            if speed_kmh is None:
+                continue
+
+            speed_kmh = float(speed_kmh)
+
+            if speed_kmh <= 1.0:
+                continue
+
+            stable_objects.append(obj)
+            
         analytics.update(objects, frame_idx)
 
         vis = label_drawer.draw(vis, objects)
@@ -208,7 +234,7 @@ def main(video_path_override=None, output_dir_override=None):
 
     print("[INFO] Video selesai. Menyimpan hasil analytics...")
     analytics.save_outputs(base_frame=base_frame_for_overlay)
-    print(f"[INFO] Hasil analytics tersimpan di: {ANALYTICS_OUTPUT_DIR}")
+    print(f"[INFO] Hasil analytics tersimpan di: {output_dir}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,14 @@
 import React from "react";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://100.120.91.103:8000";
+
+function toAssetUrl(path) {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  return `${API_BASE_URL}${path}`;
+}
+
 function DummyHeatmap({ status, heatmapMode, alpha }) {
   const congestionColors = {
     Macet: ["#ef4444", "#f97316", "#facc15"],
@@ -45,11 +54,20 @@ export default function HeatmapViewer({
   alpha,
   showHeatmap,
 }) {
-  const heatmapSrc = selectedTime.heatmaps?.[heatmapMode];
+  const baseFrameSrc = toAssetUrl(selectedTime.baseFrame);
+  const heatmapSrc = toAssetUrl(selectedTime.heatmaps?.[heatmapMode]);
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-[1.5rem] bg-slate-200">
-      <div className="absolute inset-0 bg-slate-200" />
+      {baseFrameSrc ? (
+        <img
+          src={baseFrameSrc}
+          alt="Frame jalan"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-slate-200" />
+      )}
 
       {showHeatmap && heatmapSrc && (
         <img
@@ -70,7 +88,7 @@ export default function HeatmapViewer({
 
       {!heatmapSrc && (
         <div className="absolute bottom-4 left-4 rounded-xl bg-white/80 px-3 py-2 text-[11px] font-bold text-slate-500 backdrop-blur">
-          Dummy visual • masukkan gambar di public/heatmaps
+          Dummy visual • hasil heatmap belum tersedia
         </div>
       )}
     </div>
