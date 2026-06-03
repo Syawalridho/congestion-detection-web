@@ -1,5 +1,5 @@
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://100.120.91.103:8000";
+  import.meta.env.VITE_API_BASE_URL || "http://100.124.208.79:8000";
 
 export async function fetchRoads() {
   const response = await fetch(`${API_BASE_URL}/api/roads`);
